@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="LinguaQuest — A gamified language learning app. Master Spanish, French, German, Japanese and more with flashcards, quizzes, and streaks.">
+    <title>LinguaQuest — Learn Languages, Level Up</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <nav id="main-nav" class="hidden">
+            <div class="nav-inner">
+                <div class="nav-brand" onclick="navigateTo('dashboard')">
+                    <span class="brand-icon">🌍</span>
+                    <span class="brand-text">LinguaQuest</span>
+                </div>
+                <div class="nav-links">
+                    <button class="nav-link" data-page="dashboard" onclick="navigateTo('dashboard')">
+                        <span class="nav-icon">📊</span>
+                        <span>Dashboard</span>
+                    </button>
+                    <button class="nav-link" data-page="languages" onclick="navigateTo('languages')">
+                        <span class="nav-icon">🗣️</span>
+                        <span>Languages</span>
+                    </button>
+                    <button class="nav-link" data-page="leaderboard" onclick="navigateTo('leaderboard')">
+                        <span class="nav-icon">🏆</span>
+                        <span>Leaderboard</span>
+                    </button>
+                </div>
+                <div class="nav-user">
+                    <div class="nav-streak" id="nav-streak">
+                        <span class="streak-fire">🔥</span>
+                        <span class="streak-count" id="nav-streak-count">0</span>
+                    </div>
+                    <div class="nav-points" id="nav-points">
+                        <span class="points-star">⭐</span>
+                        <span class="points-count" id="nav-points-count">0</span>
+                    </div>
+                    <div class="nav-avatar" id="nav-avatar" onclick="toggleUserMenu()">
+                        <span id="avatar-letter">U</span>
+                    </div>
+                    <div class="user-menu hidden" id="user-menu">
+                        <div class="user-menu-header">
+                            <span id="menu-username">User</span>
+                            <span id="menu-email" class="text-muted">user@example.com</span>
+                        </div>
+                        <button onclick="logout()" class="user-menu-item">🚪 Log Out</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Auth Page -->
+        <div id="page-auth" class="page active">
+            <div class="auth-container">
+                <div class="auth-hero">
+                    <div class="auth-hero-content">
+                        <div class="hero-globe">🌍</div>
+                        <h1 class="hero-title">LinguaQuest</h1>
+                        <p class="hero-subtitle">Your Adventure in Language Learning Starts Here</p>
+                        <div class="hero-features">
+                            <div class="hero-feature"><span>🎯</span> Interactive Lessons</div>
+                            <div class="hero-feature"><span>🧩</span> Fun Quizzes</div>
+                            <div class="hero-feature"><span>🔥</span> Daily Streaks</div>
+                            <div class="hero-feature"><span>🏆</span> Leaderboards</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="auth-form-container">
+                    <!-- Login Form -->
+                    <div id="login-form" class="auth-form">
+                        <h2>Welcome Back!</h2>
+                        <p class="auth-form-sub">Continue your language journey</p>
+                        <div class="form-group">
+                            <label for="login-email">Email</label>
+                            <input type="email" id="login-email" placeholder="your@email.com" autocomplete="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+                        </div>
+                        <div id="login-error" class="form-error hidden"></div>
+                        <button class="btn btn-primary btn-full" onclick="handleLogin()">Sign In</button>
+                        <p class="auth-switch">Don't have an account? <a href="#" onclick="showSignup(); return false;">Create one</a></p>
+                    </div>
+                    <!-- Signup Form -->
+                    <div id="signup-form" class="auth-form hidden">
+                        <h2>Join LinguaQuest</h2>
+                        <p class="auth-form-sub">Start learning today — it's free!</p>
+                        <div class="form-group">
+                            <label for="signup-name">Display Name</label>
+                            <input type="text" id="signup-name" placeholder="Your Name" autocomplete="name">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-email">Email</label>
+                            <input type="email" id="signup-email" placeholder="your@email.com" autocomplete="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-password">Password</label>
+                            <input type="password" id="signup-password" placeholder="Min. 6 characters" autocomplete="new-password">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-confirm">Confirm Password</label>
+                            <input type="password" id="signup-confirm" placeholder="••••••••" autocomplete="new-password">
+                        </div>
+                        <div id="signup-error" class="form-error hidden"></div>
+                        <button class="btn btn-primary btn-full" onclick="handleSignup()">Create Account</button>
+                        <p class="auth-switch">Already have an account? <a href="#" onclick="showLogin(); return false;">Sign in</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="page-dashboard" class="page hidden">
+            <div class="page-content">
+                <div class="dashboard-header">
+                    <div>
+                        <h1 id="dashboard-greeting">Good afternoon!</h1>
+                        <p class="text-muted" id="dashboard-subtitle">Keep up the great work 💪</p>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card stat-streak">
+                        <div class="stat-icon">🔥</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-streak">0</span>
+                            <span class="stat-label">Day Streak</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-points">
+                        <div class="stat-icon">⭐</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-points">0</span>
+                            <span class="stat-label">Total Points</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-lessons">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-lessons">0</span>
+                            <span class="stat-label">Lessons Done</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-quizzes">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-quizzes">0%</span>
+                            <span class="stat-label">Avg. Quiz Score</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weekly Activity -->
+                <div class="card">
+                    <h2 class="card-title">📅 This Week's Activity</h2>
+                    <div class="weekly-grid" id="weekly-grid"></div>
+                </div>
+
+                <!-- Recent Activity & Continue Learning -->
+                <div class="two-col">
+                    <div class="card">
+                        <h2 class="card-title">🚀 Continue Learning</h2>
+                        <div id="continue-learning">
+                            <p class="text-muted">Start by choosing a language!</p>
+                            <button class="btn btn-primary" onclick="navigateTo('languages')" style="margin-top: 1rem;">Browse Languages</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2 class="card-title">🏅 Recent Achievements</h2>
+                        <div id="recent-achievements">
+                            <p class="text-muted">Complete lessons and quizzes to earn achievements!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Languages Page -->
+        <div id="page-languages" class="page hidden">
+            <div class="page-content">
+                <div class="page-header">
+                    <h1>🗣️ Choose Your Language</h1>
+                    <p class="text-muted">Pick a language and start your adventure</p>
+                </div>
+                <div class="languages-grid" id="languages-grid"></div>
+            </div>
+        </div>
+
+        <!-- Topics Page -->
+        <div id="page-topics" class="page hidden">
+            <div class="page-content">
+                <button class="btn-back" onclick="navigateTo('languages')">← Back to Languages</button>
+                <div class="page-header">
+                    <h1 id="topics-title">Topics</h1>
+                    <p class="text-muted" id="topics-subtitle">Choose a topic to start learning</p>
+                </div>
+                <div class="topics-grid" id="topics-grid"></div>
+            </div>
+        </div>
+
+        <!-- Lesson (Flashcards) Page -->
+        <div id="page-lesson" class="page hidden">
+            <div class="page-content lesson-page">
+                <div class="lesson-header">
+                    <button class="btn-back" onclick="exitLesson()">← Exit Lesson</button>
+                    <div class="lesson-progress-bar">
+                        <div class="lesson-progress-fill" id="lesson-progress-fill"></div>
+                    </div>
+                    <span class="lesson-counter" id="lesson-counter">1 / 10</span>
+                </div>
+                <div class="flashcard-container">
+                    <div class="flashcard" id="flashcard" onclick="flipCard()">
+                        <div class="flashcard-front">
+                            <span class="flashcard-label">Learn this word</span>
+                            <span class="flashcard-word" id="flashcard-front-word">Hello</span>
+                            <span class="flashcard-hint">Tap to reveal translation</span>
+                        </div>
+                        <div class="flashcard-back">
+                            <span class="flashcard-label">Translation</span>
+                            <span class="flashcard-word" id="flashcard-back-word">Hola</span>
+                            <span class="flashcard-phonetic" id="flashcard-phonetic">oh-lah</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flashcard-actions">
+                    <button class="btn btn-secondary" id="btn-prev-card" onclick="prevCard()" disabled>← Previous</button>
+                    <button class="btn btn-primary" id="btn-next-card" onclick="nextCard()">Next →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Page -->
+        <div id="page-quiz" class="page hidden">
+            <div class="page-content quiz-page">
+                <div class="lesson-header">
+                    <button class="btn-back" onclick="exitQuiz()">← Exit Quiz</button>
+                    <div class="lesson-progress-bar">
+                        <div class="lesson-progress-fill" id="quiz-progress-fill"></div>
+                    </div>
+                    <span class="lesson-counter" id="quiz-counter">1 / 5</span>
+                </div>
+                <div class="quiz-container" id="quiz-container">
+                    <div class="quiz-question">
+                        <span class="quiz-q-label">Question</span>
+                        <h2 id="quiz-question-text">What is "Hello" in Spanish?</h2>
+                    </div>
+                    <div class="quiz-options" id="quiz-options"></div>
+                </div>
+                <div class="quiz-feedback hidden" id="quiz-feedback">
+                    <div class="quiz-feedback-inner" id="quiz-feedback-inner"></div>
+                    <button class="btn btn-primary" id="btn-next-question" onclick="nextQuestion()">Next Question →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Results Page -->
+        <div id="page-quiz-results" class="page hidden">
+            <div class="page-content quiz-results-page">
+                <div class="results-card">
+                    <div class="results-emoji" id="results-emoji">🎉</div>
+                    <h1 id="results-title">Great Job!</h1>
+                    <p class="results-subtitle" id="results-subtitle">You completed the quiz</p>
+                    <div class="results-score">
+                        <div class="results-circle" id="results-circle">
+                            <svg viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8"/>
+                                <circle cx="60" cy="60" r="54" fill="none" stroke="url(#scoreGradient)" stroke-width="8" stroke-linecap="round" id="results-circle-progress" stroke-dasharray="339.292" stroke-dashoffset="339.292" transform="rotate(-90 60 60)"/>
+                                <defs>
+                                    <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#f472b6"/>
+                                        <stop offset="100%" stop-color="#a78bfa"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <span class="results-percentage" id="results-percentage">0%</span>
+                        </div>
+                    </div>
+                    <div class="results-stats">
+                        <div class="results-stat">
+                            <span class="results-stat-value" id="results-correct">0</span>
+                            <span class="results-stat-label">Correct</span>
+                        </div>
+                        <div class="results-stat">
+                            <span class="results-stat-value" id="results-wrong">0</span>
+                            <span class="results-stat-label">Wrong</span>
+                        </div>
+                        <div class="results-stat">
+                            <span class="results-stat-value" id="results-points-earned">+0</span>
+                            <span class="results-stat-label">Points</span>
+                        </div>
+                    </div>
+                    <div class="results-actions">
+                        <button class="btn btn-primary" onclick="retryQuiz()">🔄 Retry Quiz</button>
+                        <button class="btn btn-secondary" onclick="navigateTo('topics')">📚 More Topics</button>
+                        <button class="btn btn-secondary" onclick="navigateTo('dashboard')">📊 Dashboard</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Page -->
+        <div id="page-leaderboard" class="page hidden">
+            <div class="page-content">
+                <div class="page-header">
+                    <h1>🏆 Leaderboard</h1>
+                    <p class="text-muted">See how you rank against other learners</p>
+                </div>
+                <div class="leaderboard-container">
+                    <div class="leaderboard-podium" id="leaderboard-podium"></div>
+                    <div class="leaderboard-list" id="leaderboard-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div class="toast-container" id="toast-container"></div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
